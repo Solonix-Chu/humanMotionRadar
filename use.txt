@@ -1,0 +1,45 @@
+工程概览（分析）
+目标：基于雷达仿真生成人体运动的微多普勒谱图（Micro-Doppler signatures）。
+主要文件：
+mainHumanMotionRadar.m：核心仿真脚本。构造FMCW波形、雷达与行人后向散射目标，仿真回波，解调并通过短时傅里叶变换生成微多普勒谱图并显示。
+helperDopplerSignatures.m：对解调后的数据做STFT与预处理（dB对数标度、按谱图逐图归一化到[0,1]）。
+transResolution.m：将已有的谱图图片做降采样与中心裁剪到42×42，便于后续CNN训练。依赖固定的数据目录结构。
+README.md：参考链接到MathWorks微多普勒示例。
+依赖（MATLAB Toolboxes）：
+Phased Array System Toolbox（使用phased.FMCWWaveform、phased.Platform、phased.Transmitter、phased.ReceiverPreamp、phased.BackscatterPedestrian、dechirp等）
+Signal Processing Toolbox（stft、窗函数等）
+Image Processing Toolbox（仅transResolution.m用到：imread、imresize、centerCropWindow2d、imcrop、imwrite）
+运行逻辑简述：
+生成FMCW信号并建立自由空间信道；
+通过phased.BackscatterPedestrian模拟行人运动与散射；
+逐脉冲发射与接收，得到目标回波xr_ped_perfect；
+dechirp解调得到xd_ped_perfect；
+helperDopplerSignatures计算并预处理谱图，imagesc显示。
+如何使用（最小步骤）
+环境准备：
+MATLAB（建议R2020b或以上），安装并启用上述三个Toolbox。
+运行仿真与查看谱图：
+在MATLAB中将工作目录切到工程根目录，直接运行mainHumanMotionRadar.m。
+程序结束后会弹出一幅微多普勒谱图（T为时间，F为频率）。脚本最后已关闭坐标轴并全屏铺满。
+保存结果（可选）：
+在脚本最后的绘图语句之后添加保存命令，例如：
+saveas(gcf, 'micro_doppler.png');
+或 exportgraphics(gcf, 'micro_doppler.png', 'Resolution', 200);
+关键参数可调（影响谱图外观/分辨率/时长）：
+npulse（脉冲数，决定总时长，当前为2000，对应总时长约npulse*Tsamp秒，代码注释有误写）
+bw、fs、tm（带宽、采样率、调频周期，影响距离与速度解调性能）
+fc（载频，60 GHz）
+Tsamp（两次平台更新步长，这里作为帧时长用于目标运动更新与采样）
+目标与雷达状态：tx_pos、ped_pos、ped_height、ped_speed、ped_heading
+STFT参数（在helperDopplerSignatures.m）：M（窗口长度）、beta（Kaiser窗参数）、R/noverlap（重叠）
+常见问题与提示：
+若stft或kaiser报未定义，需安装/启用Signal Processing Toolbox。
+若phased.*或BackscatterPedestrian/dechirp报未定义，需安装/启用Phased Array System Toolbox（或Radar Toolbox，取决于版本）。
+当前脚本中定义了radar_tx_2，但未用于生成接收通道数据，属于未使用对象，不影响运行。
+若要加入环境杂波或室内多径，可在接收处引入自定义clutter或替换信道模型（脚本中有注释提示）。
+批量降分辨率处理已有谱图（若你已有jpg数据集）：
+准备目录结构（示例）：
+.\data\THREE_RADAR\radar_1\1\*.jpg，.\data\THREE_RADAR\radar_1\2\*.jpg，…，到5
+同理为radar_2与radar_3
+运行transResolution.m，它会在.\data\THREE_RADAR\low_resolution\radar_i\{1..5\}下写出降采样后的42×42图片。
+如需调整输出大小，修改targetSize = [42 42]；如需调整缩放倍率，改imresize(H, 0.1, 'Antialiasing', false)。

@@ -1,0 +1,92 @@
+# MATLAB autosave and backup files
+*.asv
+*.m~
+*~
+*.mlx.autosave
+
+# MATLAB/Simulink caches and build artifacts
+slprj/
+*.slprj/
+*.slxc
+*.mex*
+matlab_crash_dump.*
+
+# Figures and image outputs
+*.fig
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.bmp
+
+# Data files (extended set)
+*.mat
+*.csv
+*.tsv
+*.h5
+*.hdf5
+*.parquet
+*.npz
+*.npy
+
+# Logs and temporary files
+*.log
+*.tmp
+temp/
+tmp/
+cache/
+.cache/
+
+# Project-specific data/output directories
+data/
+Data/
+datasets/
+outputs/
+output/
+results/
+resources/
+
+# Editor/IDE settings
+.vscode/
+.idea/
+*.code-workspace
+
+# OS-specific files
+Thumbs.db
+Desktop.ini
+.DS_Store
+$RECYCLE.BIN/
+# Autosave files
+*.asv
+*.m~
+*.autosave
+*.slx.r*
+*.mdl.r*
+
+# Derived content-obscured files
+*.p
+
+# Compiled MEX files
+*.mex*
+
+# Packaged app and toolbox files
+*.mlappinstall
+*.mltbx
+
+# Deployable archives
+*.ctf
+
+# Generated helpsearch folders
+helpsearch*/
+
+# Code generation folders
+slprj/
+sccprj/
+codegen/
+
+# Cache files
+*.slxc
+
+# Cloud based storage dotfile
+.MATLABDriveTag
